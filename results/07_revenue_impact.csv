@@ -1,0 +1,4 @@
+scenario,late_orders_now,late_orders_avoided_per_year,gmv_de_risked_per_year,pct_of_annual_gmv,repeat_gap_pct_points,avg_repeat_revenue,recovered_repeat_revenue_per_year
+A. Seller SLA: bottom-quartile sellers match the rest,2049,1088,189127,1.59,1.08,163.20,1911
+B. Northeast lanes match the rest of Brazil,980,497,86414,0.73,1.08,163.20,873
+C. Ceiling: zero late deliveries,5762,5762,1001451,8.41,1.08,163.20,10118

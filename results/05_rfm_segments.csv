@@ -1,0 +1,8 @@
+segment,customers,revenue,avg_recency_days,avg_spend
+New high-value,14408,4352025.21,92,302.06
+At risk high-value,13786,4235954.89,391,307.26
+Needs attention,18023,2717029.68,220,150.75
+Hibernating,22457,1632995.20,394,72.72
+New low-value,21633,1577125.66,90,72.90
+Loyal (repeat buyers),1592,474663.64,319,298.16
+Champions,1197,386636.71,89,323.00

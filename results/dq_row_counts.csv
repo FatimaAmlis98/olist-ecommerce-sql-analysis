@@ -1,0 +1,10 @@
+table_name,raw_rows,clean_rows,rows_removed
+customers,99441,99441,0
+sellers,3095,3095,0
+products,32951,32951,0
+orders,99441,99441,0
+order_items,112650,112650,0
+order_payments,103886,103886,0
+order_reviews,99224,99224,0
+geolocation,1000163,19010,981153
+category_translation,71,74,-3

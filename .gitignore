@@ -1,0 +1,8 @@
+# Raw dataset is not committed (about 120 MB). Get it with scripts/download_data.*
+data/raw/*
+!data/raw/.gitkeep
+*.zip
+# Power BI / OS files
+*.pbix.bak
+.DS_Store
+Thumbs.db

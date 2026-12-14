@@ -1,0 +1,42 @@
+check_id,check_type,table_name,description,rows_affected,rule_applied
+C01,CONSISTENCY,orders,Status canceled/unavailable but has a customer delivery date,6,Keep as is; excluded from revenue because status is not delivered.
+D01,DUPLICATE,orders,Duplicate order_id,0,Keep first occurrence (PK enforces uniqueness).
+D02,DUPLICATE,customers,Duplicate customer_id,0,Keep first occurrence (PK enforces uniqueness).
+D03,DUPLICATE,customers,customer_id is one-per-order: distinct people (customer_unique_id) vs customer_id rows,3345,"Not an error, a modelling trap. Use customer_unique_id for RFM, retention and repeat-purchase analysis."
+D04,DUPLICATE,order_items,"Duplicate (order_id, order_item_id)",0,Keep first occurrence (composite PK).
+D05,DUPLICATE,order_payments,"Duplicate (order_id, payment_sequential)",0,Keep first occurrence (composite PK).
+D06,DUPLICATE,order_reviews,review_id reused across different orders,814,"review_id alone is NOT a valid key. PK is (review_id, order_id)."
+D07,DUPLICATE,order_reviews,Orders with more than one review,547,Keep all rows in clean; analytics.order_review uses the LATEST review per order.
+D08,DUPLICATE,geolocation,Rows beyond the first per zip_code_prefix (many points per zip),981148,"Aggregate to ONE row per zip prefix (average lat/lng, most frequent city/state)."
+F01,FORMAT,customers,Zip prefix shorter than 5 digits (leading zero lost),23995,"LPAD to 5 characters and store as CHAR(5), never as an integer."
+N01,NULL,orders,order_id or customer_id is NULL,0,Drop row (cannot be joined).
+N02,NULL,order_items,"order_id, product_id or seller_id is NULL",0,Drop row (cannot be joined).
+N03,NULL,products,product_category_name is NULL/empty,610,Set to 'uncategorized' so revenue is not silently lost in category breakdowns.
+N04,NULL,products,Physical dimensions/weight are NULL,2,Keep as NULL (no imputation; dimensions are not used in the core analysis).
+N05,NULL,orders,Status = delivered but order_delivered_customer_date is NULL,8,Keep the order for revenue; exclude it from delivery-time and late-delivery metrics.
+N06,NULL,orders,Status = delivered but order_approved_at is NULL,14,Keep as NULL; approval time is not used for on-time logic.
+N07,NULL,orders,Order has no review,768,Keep; review metrics are computed only on reviewed orders.
+O01,ORPHAN,orders,customer_id not found in customers,0,Drop row (FK would reject it).
+O02,ORPHAN,order_items,order_id not found in orders,0,Drop row (FK would reject it).
+O03,ORPHAN,order_items,product_id not found in products,0,Drop row (FK would reject it).
+O04,ORPHAN,order_items,seller_id not found in sellers,0,Drop row (FK would reject it).
+O05,ORPHAN,order_payments,order_id not found in orders,0,Drop row (FK would reject it).
+O06,ORPHAN,order_reviews,order_id not found in orders,0,Drop row (FK would reject it).
+O07,ORPHAN,products,Category missing from the translation table,13,Add the missing categories to clean.category_translation with a manual English name.
+O08,ORPHAN,customers,Customer zip prefix has no geolocation point,279,Keep the customer. No FK from customers to geolocation (it is a soft lookup).
+O09,ORPHAN,orders,Order has no items,775,Keep the order (mostly canceled/unavailable). It contributes zero revenue.
+O10,ORPHAN,orders,Order has no payment record,1,"Keep the order. Revenue is measured from order_items, not payments."
+R01,OUT_OF_RANGE,order_items,price <= 0,0,Drop row.
+R02,OUT_OF_RANGE,order_items,freight_value = 0 (free shipping),383,Keep. Free shipping is a valid business case.
+R03,OUT_OF_RANGE,order_payments,payment_installments = 0,2,Set to 1 (a payment is at least one installment).
+R04,OUT_OF_RANGE,order_payments,payment_type = not_defined,3,Keep (all zero-value rows on canceled orders); no effect on revenue.
+R05,OUT_OF_RANGE,order_reviews,review_score outside 1-5,0,Drop row (CHECK constraint).
+R06,OUT_OF_RANGE,products,product_weight_g = 0,4,Set to NULL (a physical product cannot weigh 0 g).
+R07,OUT_OF_RANGE,geolocation,Coordinates outside Brazil's bounding box,42,Drop these points before aggregating per zip prefix.
+T01,IMPOSSIBLE_DATE,orders,Delivered to customer BEFORE purchase,0,Set order_delivered_customer_date to NULL.
+T02,IMPOSSIBLE_DATE,orders,Approved BEFORE purchase,0,Set order_approved_at to NULL.
+T03,IMPOSSIBLE_DATE,orders,Handed to carrier BEFORE purchase,166,Set order_delivered_carrier_date to NULL (cannot ship an order that does not exist yet).
+T04,SUSPICIOUS_DATE,orders,Handed to carrier before payment approval (but after purchase),1193,Keep. Plausible for boleto/manual approval lag; flagged only.
+T05,SUSPICIOUS_DATE,orders,Delivered to customer before handed to carrier,23,Keep the customer delivery date (it drives on-time logic); flagged only.
+T06,IMPOSSIBLE_DATE,order_reviews,Review answered before it was created,0,Set review_answer_timestamp to NULL.
+T07,CONSISTENCY,orders,"Very thin months at the edges (< 100 orders): 2016-09, 2016-12, 2018-09, 2018-10",25,Exclude from trend charts. Analysis window = 2017-01 to 2018-08 (2016-10 is a launch spike).
