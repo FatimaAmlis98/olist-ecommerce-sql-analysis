@@ -136,7 +136,7 @@ Formats: Revenue measures as currency `R$ #,0`; rates as percentage with 1 decim
 | 3 | Line chart | X `Date[Month]`; `Late Rate %` | Annotate the spikes: Nov-2017 (Black Friday, 12%) and Feb-Mar 2018 (14-19%). |
 | 4 | Matrix (heatmap) | Rows `late_by_lane[seller_region]`; columns `late_by_lane[customer_region]`; values `late_rate_pct` | Conditional formatting: background colour scale, white → red. Northeast column stands out. |
 | 5 | Scatter chart | X `seller_on_time[on_time_pct]`; Y `seller_on_time[avg_review]`; size `delivered_orders`; legend `on_time_quartile`; details `seller_id` | Shows that slower sellers get worse reviews. |
-| 6 | Stacked bar | Axis `seller_on_time[on_time_quartile]`; value `share_of_all_late_pct` (sum) | "The worst quarter of sellers cause 40% of late orders." |
+| 6 | Stacked bar | Axis `seller_on_time[on_time_quartile]`; value `share_of_all_late_pct` (sum) | "Among sellers with 30+ orders, the worst quarter causes 40% of late orders." |
 | 7 | Clustered bar | Axis `item_facts[category]`; value `Item Late Rate %`; top 10 | Filter categories with fewer than 100 orders using a visual-level filter on `Delivered Orders`. |
 | 8 | Table | `revenue_impact`: `scenario`, `late_orders_avoided_per_year`, `gmv_de_risked_per_year`, `recovered_repeat_revenue_per_year` | The "so what". |
 
@@ -144,4 +144,4 @@ Formats: Revenue measures as currency `R$ #,0`; rates as percentage with 1 decim
 
 ## 6. Screenshots for the README
 
-Save each page as PNG (File > Export > Export to PDF, or a screenshot tool) to `dashboard/page1_overview.png` and `dashboard/page2_late_deliveries.png`. The README already links to those names.
+Save each page as PNG (File > Export > Export to PDF, or a screenshot tool) to `dashboard/page1_overview.png` and `dashboard/page2_late_deliveries.png`. Then add them to the README next to the charts.

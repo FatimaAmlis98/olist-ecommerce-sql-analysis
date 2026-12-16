@@ -1,20 +1,26 @@
 # What drives late deliveries and bad reviews at Olist, and what is fixing them worth?
 
-> **Finding:** A late delivery almost halves the review score (4.29 → 2.27 stars), and late orders are concentrated: the worst quarter of sellers causes **40% of late orders** and Northeast customers get late parcels **up to 5x more often** than São Paulo. Fixing the worst sellers would protect about **R$189k of sales a year**, but the bigger revenue gap is retention: **only 3% of customers ever order a second time.**
+[![build](https://github.com/FatimaAmlis98/olist-ecommerce-sql-analysis/actions/workflows/build.yml/badge.svg)](https://github.com/FatimaAmlis98/olist-ecommerce-sql-analysis/actions/workflows/build.yml)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-336791)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-End-to-end SQL analysis of the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (~100k orders, 2016-2018, 9 tables) in PostgreSQL, with a Power BI dashboard.
+> **Finding:** A late delivery almost halves the review score (4.29 → 2.27 stars), and late orders are concentrated: among sellers with 30+ orders, the worst quarter causes **40% of the late orders** and Northeast customers get late parcels **up to 5x more often** than São Paulo. Fixing the worst sellers would protect about **R$189k of sales a year**, but the bigger revenue gap is retention: **only 3% of customers ever order a second time.**
+
+End-to-end SQL analysis of the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (~100k orders, 2016-2018, 9 tables) in PostgreSQL, with charts and a Power BI dashboard specification.
 
 **Skills shown:** relational modelling (DDL, PK/FK, indexes), data-quality auditing with a logged rule for every issue, CTEs, joins, window functions (`LAG`, `RANK`, `NTILE`, `PERCENT_RANK`, `FIRST_VALUE`, moving averages), RFM segmentation, cohort retention, a revenue-impact model, and DAX.
 
 ---
 
-## Dashboard
+## Charts
 
-| Page 1: Executive overview | Page 2: Late deliveries and review drop-offs |
+| Reviews collapse once an order is late | Late deliveries spike at peak periods |
 |---|---|
-| ![Executive overview](dashboard/page1_overview.png) | ![Late deliveries](dashboard/page2_late_deliveries.png) |
+| ![Average review by delivery delay](results/figures/01_review_by_delay.png) | ![Monthly revenue and late rate](results/figures/02_monthly_revenue_late_rate.png) |
+| **The Northeast gets late parcels most often** | **One-time buyers at risk hold a quarter of revenue** |
+| ![Late rate by customer state](results/figures/03_late_rate_by_state.png) | ![RFM segments by revenue](results/figures/04_rfm_segments.png) |
 
-*Screenshot placeholders: build the report from [`dashboard/powerbi_spec.md`](dashboard/powerbi_spec.md) and save the two PNGs under those names.*
+Charts are drawn from the query outputs in [`results/`](results/) by [`scripts/make_charts.py`](scripts/make_charts.py). The two-page Power BI report built on the `analytics` views is specified in [`dashboard/powerbi_spec.md`](dashboard/powerbi_spec.md).
 
 ---
 
@@ -33,13 +39,13 @@ All numbers: delivered orders purchased Jan-2017 to Aug-2018 (96,203 orders, R$1
 | 4-7 days late | 1,748 | 2.10 | 68% |
 | 8+ days late | 2,779 | 1.69 | 79% |
 
-Late orders are only 7% of reviewed orders but produce about 28% of all 1-2 star reviews (62% of late orders get one, against 9% of on-time orders). On-time orders shipped by several sellers also score low (2.87), which points to split shipments as a second issue.
+Late orders are only 7% of reviewed orders but produce a third of all 1-2 star reviews (3,980 of 12,228): 62% of late orders get one, against 9% of on-time orders. On-time orders shipped by several sellers also score low (2.87), which points to split shipments as a second issue.
 
 **2. A quarter of sellers cause 40% of late orders.** ([`02_seller_on_time_ranking.sql`](sql/04_analysis/02_seller_on_time_ranking.sql)) Among the 625 sellers with 30+ orders, the bottom quartile is late on 12.0% of orders versus 1.7% for the top quartile, and averages 3.94 stars versus 4.32.
 
 **3. Geography matters more than category.** ([`03_late_delivery_breakdown.sql`](sql/04_analysis/03_late_delivery_breakdown.sql)) Late rate by customer state ranges from 4.5% in SP to 21.5% in AL (MA 17.5%, SE 15.4%, CE 13.8%, RJ 12.1%). Orders shipped from the Southeast to the Northeast are late 12.9% of the time, against 6.3% inside the Southeast. Category spread is narrower (audio 11.8%, most categories 6-8%).
 
-**4. Lateness spikes when volume spikes.** ([`01_monthly_revenue_growth.sql`](sql/04_analysis/01_monthly_revenue_growth.sql)) Revenue grew from R$127k (Jan-2017) to ~R$1.1M a month in 2018. The late rate jumped to 12.4% in Nov-2017 (Black Friday) and 14-19% in Feb-Mar 2018, and the average review fell to 3.8 in exactly those months.
+**4. Lateness spikes at peak periods, and reviews follow.** ([`01_monthly_revenue_growth.sql`](sql/04_analysis/01_monthly_revenue_growth.sql)) Revenue grew from R$127k (Jan-2017) to R$1.0-1.1M a month in 2018. The late rate jumped to 12.4% in Nov-2017 (Black Friday) and to 14-19% in Feb-Mar 2018, against 3-7% in most months, and the average review fell below 4.0 (3.81-3.99) in exactly those three months.
 
 **5. Almost nobody comes back.** ([`05_rfm_segmentation.sql`](sql/04_analysis/05_rfm_segmentation.sql), [`06_cohort_retention.sql`](sql/04_analysis/06_cohort_retention.sql)) 97% of customers bought once. Month-1 retention is under 1% in every cohort. 13,786 "at-risk high-value" one-time buyers (spent R$307 on average, last seen 13 months ago) hold 27.5% of all revenue.
 
@@ -125,13 +131,14 @@ cd olist-ecommerce-sql-analysis
 bash scripts/download_data.sh            # Windows: powershell -ExecutionPolicy Bypass -File scripts\download_data.ps1
 psql -U postgres -c "CREATE DATABASE olist;"
 psql -U postgres -d olist -f sql/run_all.sql
+pip install pandas matplotlib && python scripts/make_charts.py   # optional: redraw the charts
 ```
 
 ## Repository structure
 
 ```
 ├── data/raw/                  # CSVs go here (not committed; see scripts/)
-├── scripts/                   # download_data.ps1 (Windows) / download_data.sh
+├── scripts/                   # download_data.ps1 / download_data.sh, make_charts.py
 ├── sql/
 │   ├── run_all.sql            # builds everything in order
 │   ├── 00_setup/              # schemas
@@ -140,9 +147,11 @@ psql -U postgres -d olist -f sql/run_all.sql
 │   ├── 03_clean/              # typed DDL (PK/FK/indexes) + cleaning rules
 │   ├── 04_analysis/           # 00 base views + 7 analysis files
 │   └── 05_export/             # writes results/*.csv
-├── results/                   # query outputs (CSV)
+├── results/                   # query outputs (CSV) and figures/
 ├── docs/                      # setup guide, ERD, data-quality log
-└── dashboard/                 # Power BI spec (+ screenshots)
+└── dashboard/                 # Power BI report specification
 ```
 
-Data: Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
+## Licence
+
+Code (SQL and scripts): [MIT](LICENSE). Data: Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0; the raw data is not redistributed here.

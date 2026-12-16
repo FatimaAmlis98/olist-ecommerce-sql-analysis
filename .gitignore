@@ -2,6 +2,7 @@
 data/raw/*
 !data/raw/.gitkeep
 *.zip
+__pycache__/
 # Power BI / OS files
 *.pbix.bak
 .DS_Store
